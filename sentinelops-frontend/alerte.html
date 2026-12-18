@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerte — SentinelOps</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <div class="trail"><a href="alertes.html">Alertes</a> / <span id="crumb">…</span></div>
+
+    <div class="note error hidden" id="error"></div>
+
+    <!-- En-tête du dossier : quoi, où, et la prochaine action -->
+    <section class="dossier-head" id="head">
+      <span class="sev-bar" id="head-bar"></span>
+      <div>
+        <div class="row" id="head-tags"></div>
+        <h1 id="title" class="mt">Chargement…</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+      <div class="actions" id="actions"></div>
+    </section>
+
+    <!-- Parcours de traitement, avec les délais entre chaque étape -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Traitement</h2>
+        <span class="aside" id="duration"></span>
+      </div>
+      <div class="stages" id="stages"></div>
+    </section>
+
+    <div class="cols cols-main-side mt">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Historique</h2>
+          <span class="aside">Chaque action est conservée et ne peut être ni modifiée ni supprimée.</span>
+        </div>
+        <form id="comment-form" class="panel-body">
+          <label for="comment">Ajouter une note</label>
+          <textarea id="comment" placeholder="Ce que vous avez vérifié, constaté ou fait"></textarea>
+          <div class="row mt"><button type="submit">Ajouter la note</button></div>
+        </form>
+        <ul class="log" id="history"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Faits</h2></div>
+        <div class="panel-body"><dl class="facts" id="facts"></dl></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/alerte.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiche machine — SentinelOps</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <div class="trail"><a href="machines.html">Machines</a> / <span id="crumb">…</span></div>
+    <div class="page-head">
+      <div>
+        <h1 id="name">Chargement…</h1>
+        <p class="lede" id="sub"></p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn hidden" id="edit-btn">Modifier la configuration</button>
+        <a class="btn" id="report-link" href="rapports.html">Préparer un rapport</a>
+      </div>
+    </div>
+
+    <div class="note error hidden" id="error"></div>
+
+    <!-- Identité, communication et utilisation actuelle -->
+    <div class="cols cols-2 mb">
+      <section class="panel">
+        <div class="panel-head"><h2>Identité et communication</h2><span id="conn-badge"></span></div>
+        <div class="panel-body"><div id="identity"></div><div class="thresholds" id="thresholds"></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Utilisation actuelle</h2><span class="aside" id="usage-time"></span></div>
+        <div class="panel-body">
+          <div class="usage" id="usage"></div>
+          <p class="table-help flush" id="usage-help"></p>
+          <div class="usage-sum" id="usage-sum"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Ligne de vie détaillée -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Ligne de vie, dernières 24 heures</h2>
+        <div class="lifeline-key">
+          <span><b class="k-ok"></b>Normal (moins de 75 %)</span>
+          <span><b class="k-warn"></b>Élevé (75 à 90 %)</span>
+          <span><b class="k-bad"></b>Critique (au-dessus de 90 %)</span>
+          <span><b class="k-gap"></b>Sans données</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="lifeline-host" id="lifeline-host">
+          <div id="lifeline" tabindex="0" aria-describedby="lifeline-help"></div>
+          <div class="chart-tip hidden" id="lifeline-tip" role="status" aria-live="polite"></div>
+        </div>
+        <div class="lifeline-scale" id="lifeline-scale"></div>
+        <p class="table-help flush" id="lifeline-help"></p>
+      </div>
+    </section>
+
+    <div class="cols cols-main-side mt">
+      <!-- Courbes -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Évolution des ressources</h2>
+          <div class="segmented" role="group" aria-label="Période du graphique">
+            <button type="button" data-range="6h" aria-pressed="false">6 heures</button>
+            <button type="button" data-range="24h" aria-pressed="true">24 heures</button>
+            <button type="button" data-range="7d" aria-pressed="false">7 jours</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="spread chart-top">
+            <div class="legend" id="legend"></div>
+            <span class="aside" id="chart-note"></span>
+          </div>
+          <div class="chart-wrap">
+            <canvas class="chart tall" id="chart" aria-label="Évolution du processeur, de la mémoire et du disque" aria-describedby="chart-help"></canvas>
+          </div>
+          <div class="over-list" id="over-list"></div>
+          <p class="table-help flush" id="chart-help">Survolez le graphique, ou placez-y le focus et utilisez les flèches gauche et droite, pour lire les valeurs exactes. Bande rouge pâle et points rouges : mesures au-dessus du seuil.</p>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head"><h2>Services surveillés</h2><span class="aside" id="services-count"></span></div>
+          <div class="panel-body">
+            <ul class="services svc-list" id="services"></ul>
+            <p class="table-help flush">Actif : le service répond. Arrêté : il ne répond plus et une alerte est levée. Inaccessible : l'agent ne répond pas, l'état est inconnu.</p>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Étiquette QR</h2></div>
+          <div class="panel-body">
+            <div class="row qr-row">
+              <div class="qr-box" id="qr"></div>
+              <p class="quiet">À coller sur la machine. Le code ne contient que l'adresse de cette fiche : l'ouvrir demande toujours une connexion.</p>
+            </div>
+            <div class="note hidden mt" id="qr-warning"></div>
+            <form class="qr-base hidden" id="qr-base-form" novalidate>
+              <label for="qr-base">Adresse du serveur sur le réseau</label>
+              <div class="row">
+                <input type="url" id="qr-base" placeholder="http://192.168.1.23:5500/" autocomplete="off">
+                <button type="submit" class="btn">Appliquer</button>
+              </div>
+              <p class="form-error" id="qr-base-error" role="alert" hidden></p>
+            </form>
+            <p class="code faint mt qr-url" id="qr-url"></p>
+            <div class="row mt">
+              <a class="btn btn-main" id="qr-download" download>Télécharger l'étiquette</a>
+              <button type="button" class="btn" id="qr-copy">Copier le lien</button>
+              <button type="button" class="btn-ghost hidden" id="qr-edit">Changer l'adresse</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="cols cols-2 mt">
+      <section class="panel">
+        <div class="panel-head"><h2>Alertes associées <span class="aside" id="alerts-count"></span></h2><a class="aside" id="alerts-link" href="alertes.html">Voir dans la liste des alertes</a></div>
+        <ul class="queue mqueue" id="alerts"></ul>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Historique des événements</h2><a class="aside" id="events-link" href="evenements.html">Tout l'historique</a></div>
+        <div class="toolbar ev-filters">
+          <select id="ev-period" aria-label="Période">
+            <option value="">Toutes les dates</option>
+            <option value="1h">Dernière heure</option>
+            <option value="today">Aujourd'hui</option>
+            <option value="24h">24 dernières heures</option>
+            <option value="7d">7 derniers jours</option>
+            <option value="day">Un jour précis…</option>
+          </select>
+          <input type="date" id="ev-day" class="hidden" aria-label="Jour">
+          <select id="ev-type" aria-label="Type d'événement"><option value="">Tous les types</option></select>
+          <select id="ev-level" aria-label="Niveau du journal">
+            <option value="">Tous les niveaux</option>
+            <option value="information">Information</option>
+            <option value="avertissement">Avertissement</option>
+            <option value="erreur">Erreur</option>
+          </select>
+        </div>
+        <p class="ev-count" id="ev-count"></p>
+        <ul class="feed" id="events"></ul>
+        <div class="ev-more"><button type="button" class="btn hidden" id="ev-more">Afficher les événements plus anciens</button></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/pages/machine.js"></script>
+</body>
+</html>

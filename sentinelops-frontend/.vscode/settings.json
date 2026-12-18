@@ -1,0 +1,7 @@
+{
+  // Live Server : ouvrir le site avec l'adresse IP de l'ordinateur sur le réseau
+  // (ex. http://192.168.1.23:5500) au lieu de 127.0.0.1, pour que le QR code
+  // des fiches machines fonctionne depuis un téléphone connecté au même réseau.
+  "liveServer.settings.host": "0.0.0.0",
+  "liveServer.settings.useLocalIp": true
+}

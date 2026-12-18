@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord — SentinelOps</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page home">
+    <!-- 1. État général : cercle des alertes, situation, chiffres clés, accès aux alertes -->
+    <section class="state-band" id="state-band" aria-labelledby="state-title">
+      <div class="sb-top">
+        <span class="sb-live" id="live-pill"><i aria-hidden="true"></i><span>Surveillance active</span></span>
+        <span class="sb-time" id="hero-time"></span>
+      </div>
+      <div class="sb-main">
+        <div class="sb-ring">
+          <button type="button" class="sb-ring-btn" id="ring-btn" aria-expanded="false" aria-controls="ring-pop" title="Répartition des alertes ouvertes"></button>
+          <div class="sb-pop" id="ring-pop" role="dialog" aria-label="Répartition des alertes ouvertes" hidden></div>
+        </div>
+        <div class="sb-text">
+          <span class="sb-level" id="sb-level"></span>
+          <h1 id="state-title">Lecture de l'état du parc…</h1>
+          <p class="sb-sub" id="sb-sub"></p>
+        </div>
+        <div class="sb-stats" id="sb-stats"></div>
+        <a class="sb-cta" href="alertes.html">Voir la liste des alertes</a>
+      </div>
+    </section>
+
+    <!-- 2. Alertes ouvertes par gravité -->
+    <div class="sev-counts" id="tiles" role="group" aria-label="Alertes ouvertes par gravité"></div>
+
+    <!-- 3. Ce qui demande une intervention, et ce qui vient de se produire -->
+    <div class="cols cols-2 mt">
+      <section class="panel panel-fill">
+        <div class="panel-head">
+          <h2>Alertes prioritaires</h2>
+          <span class="aside">Incidents qui demandent une intervention</span>
+        </div>
+        <ul class="prio" id="prio"></ul>
+        <div class="panel-actions">
+          <a class="btn" href="alertes.html">Voir toutes les alertes</a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Activité récente</h2>
+          <a class="aside" href="evenements.html">Tous les événements</a>
+        </div>
+        <p class="activity-help">En couleur : les alertes, selon leur gravité. En gris : les événements du journal, selon leur niveau.</p>
+        <ul class="activity" id="activity"></ul>
+      </section>
+    </div>
+
+    <!-- 4. Ressources moyennes et état du parc -->
+    <div class="cols cols-2 mt">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Ressources moyennes du parc</h2>
+          <div class="segmented" role="group" aria-label="Période du graphique">
+            <button type="button" data-range="6h" aria-pressed="false">6 dernières heures</button>
+            <button type="button" data-range="24h" aria-pressed="true">24 heures</button>
+            <button type="button" data-range="7d" aria-pressed="false">7 jours</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="averages" id="averages"></div>
+          <div class="chart-legend-row" id="chart-legend"></div>
+          <div class="chart-wrap">
+            <canvas class="chart" id="chart" aria-label="Utilisation moyenne du processeur, de la mémoire et du disque"></canvas>
+          </div>
+          <p class="chart-help">Survolez les courbes pour lire les valeurs exactes.</p>
+        </div>
+      </section>
+
+      <section class="panel panel-fill">
+        <div class="panel-head">
+          <h2>Le parc</h2>
+          <a class="btn" href="machines.html">Voir les machines</a>
+        </div>
+        <div class="panel-body">
+          <div class="parc-figures">
+            <div><strong id="availability">–</strong><span>de disponibilité</span></div>
+            <div><strong id="total-machines">–</strong><span>machines au total</span></div>
+          </div>
+          <div class="parc-bar" id="parc-bar" role="img"></div>
+          <div class="parc-legend" id="parc-legend"></div>
+
+          <h3 class="chips-title">Communication des agents</h3>
+          <dl class="agent-status" id="agent-status"></dl>
+          <p class="agent-help">Actif : signal reçu depuis moins de 2 min. Silencieux : aucun signal depuis plus de 2 min. Hors ligne : aucun signal depuis plus de 5 min (règle « Machine hors ligne »).</p>
+
+          <h3 class="chips-title">Machines concernées</h3>
+          <div class="chips" id="parc-chips"></div>
+          <p class="panel-foot" id="parc-time"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+</body>
+</html>

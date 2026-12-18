@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alertes — SentinelOps</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>Alertes</h1>
+        <p class="lede">Chaque alerte suit le même parcours : ouverte, acquittée, prise en charge, puis résolue avec une explication.</p>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="segmented" role="group" aria-label="Statut" id="status-filter">
+          <button type="button" data-status="todo" aria-pressed="true">À traiter</button>
+          <button type="button" data-status="en_cours" aria-pressed="false">En cours</button>
+          <button type="button" data-status="resolue" aria-pressed="false">Résolues</button>
+          <button type="button" data-status="all" aria-pressed="false">Toutes</button>
+        </div>
+        <span class="aside" id="count"></span>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Alerte ou machine" aria-label="Rechercher une alerte">
+        <select id="filter-severity" aria-label="Gravité">
+          <option value="">Toutes les gravités</option>
+          <option value="critique">Critique</option>
+          <option value="suspecte">Suspecte</option>
+          <option value="elevee">Élevée</option>
+          <option value="verifier">À vérifier</option>
+        </select>
+        <select id="filter-machine" aria-label="Machine">
+          <option value="">Toutes les machines</option>
+        </select>
+        <select id="sort" class="push" aria-label="Ordre">
+          <option value="severity">Les plus graves d'abord</option>
+          <option value="date">Les plus récentes d'abord</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th aria-label="Gravité"></th>
+              <th>Gravité</th>
+              <th>Alerte</th>
+              <th>Statut</th>
+              <th>Détectée</th>
+              <th>Dernière fois</th>
+              <th>Fois</th>
+              <th>Responsable</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/alertes.js"></script>
+</body>
+</html>

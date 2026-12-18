@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — SentinelOps</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="login">
+    <div class="login-center">
+      <div class="login-box">
+        <div class="brand" id="brand">SentinelOps</div>
+
+        <form class="panel" id="login-form" novalidate>
+          <h1>Connexion à la console</h1>
+          <p class="quiet">Accès réservé aux administrateurs et opérateurs du parc.</p>
+
+          <div class="note hidden mt" id="login-return" role="status"></div>
+          <div class="note error hidden mt" id="login-error" role="alert"></div>
+
+          <div class="field mt">
+            <label for="username">Identifiant</label>
+            <input type="text" id="username" name="username" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn-main" id="login-submit">Se connecter</button>
+        </form>
+      </div>
+    </div>
+    <p class="login-foot">SentinelOps, projet de fin d'études, ECE Paris, Bachelor 3 Cybersécurité et réseaux</p>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/pages/login.js"></script>
+</body>
+</html>

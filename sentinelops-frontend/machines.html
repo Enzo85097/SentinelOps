@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machines — SentinelOps</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>Machines</h1>
+        <p class="lede" id="summary">Chargement…</p>
+      </div>
+    </div>
+
+    <!-- Chiffres clés du parc : un clic applique le filtre correspondant -->
+    <div class="mstats" id="mstats" role="group" aria-label="Chiffres clés du parc"></div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="count">Parc</h2>
+        <div class="segmented" role="group" aria-label="Affichage">
+          <button type="button" data-view="list" aria-pressed="true">Liste</button>
+          <button type="button" data-view="plan" aria-pressed="false">Plan</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Nom ou adresse IP" aria-label="Rechercher une machine">
+        <select id="filter-os" aria-label="Système">
+          <option value="">Tous les systèmes</option>
+          <option value="Linux">Linux</option>
+          <option value="Windows">Windows</option>
+        </select>
+        <select id="filter-state" aria-label="État de connexion">
+          <option value="">Tous les états</option>
+          <option value="online">En ligne</option>
+          <option value="silencieux">Silencieuses</option>
+          <option value="offline">Hors ligne</option>
+        </select>
+        <select id="filter-alerts" aria-label="Alertes">
+          <option value="">Avec ou sans alerte</option>
+          <option value="yes">Avec une alerte ouverte</option>
+          <option value="no">Sans alerte ouverte</option>
+        </select>
+        <button type="button" class="btn-ghost hidden" id="reset">Effacer les filtres</button>
+        <label class="sorter push">
+          <span class="faint">Trier par</span>
+          <select id="sort" aria-label="Trier les machines">
+            <option value="prio">Gravité des alertes</option>
+            <option value="name">Nom</option>
+            <option value="state">État de connexion</option>
+            <option value="cpu">Processeur</option>
+            <option value="ram">Mémoire</option>
+            <option value="disk">Disque</option>
+            <option value="signal">Dernier signal</option>
+          </select>
+          <button type="button" class="btn sort-dir" id="sort-dir" aria-label="Inverser l'ordre de tri" title="Inverser l'ordre"></button>
+        </label>
+      </div>
+
+      <div id="view-list" class="table-wrap">
+        <table class="mtable">
+          <thead>
+            <tr>
+              <th aria-label="Gravité"></th>
+              <th data-sort="name">Machine</th>
+              <th data-sort="state">État</th>
+              <th>Ligne de vie, 24 h</th>
+              <th data-sort="cpu">Processeur</th>
+              <th data-sort="ram">Mémoire</th>
+              <th data-sort="disk">Disque</th>
+              <th data-sort="prio">Alertes</th>
+              <th data-sort="signal">Dernier signal</th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="machines-body"></tbody>
+        </table>
+        <p class="table-help lvl-legend">
+          <span><i class="lvl-chip ok compact">Normal</i> moins de 75 %</span>
+          <span><i class="lvl-chip warn compact">Élevé</i> de 75 à 90 %</span>
+          <span><i class="lvl-chip bad compact">Critique</i> au-dessus du seuil de 90 % (repère vertical)</span>
+          <span>Survolez une valeur pour la mesure exacte.</span>
+        </p>
+      </div>
+      <div id="view-plan" class="fleet hidden"></div>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/machines.js"></script>
+</body>
+</html>

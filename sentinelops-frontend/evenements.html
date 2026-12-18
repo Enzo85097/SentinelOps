@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Événements — SentinelOps</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page ev-page">
+    <!-- 1. En-tête -->
+    <div class="page-head ev-head">
+      <div>
+        <h1>Événements</h1>
+        <p class="lede">Journal centralisé des événements lus par les agents dans les journaux Windows et Linux du parc. Le niveau vient du journal de la machine ; un événement peut déclencher une alerte.</p>
+      </div>
+      <div class="row ev-head-actions">
+        <span class="fresh" id="ev-fresh">Chargement…</span>
+        <button type="button" class="btn" id="export">Exporter en CSV</button>
+      </div>
+    </div>
+
+    <!-- 2. Chiffres clés (cliquables : ils filtrent le journal) -->
+    <div class="ev-kpis" id="ev-kpis" role="group" aria-label="Chiffres clés du journal"></div>
+
+    <!-- 3. Activité des dernières 24 heures -->
+    <section class="panel ev-chart-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Activité des dernières 24 heures</h2>
+          <p class="aside" id="hour-filter">Cliquez sur une barre pour n'afficher que cette heure.</p>
+        </div>
+        <div class="row">
+          <div class="ev-legend" id="ev-legend"></div>
+          <button type="button" class="btn-ghost hidden" id="clear-hour">Toutes les heures</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="ev-chart" id="ev-chart">
+          <div class="ev-grid" id="ev-grid" aria-hidden="true"></div>
+          <div class="ev-bars" id="histo" role="group" aria-label="Nombre d'événements par heure, cliquez pour filtrer"></div>
+          <div class="ev-tip hidden" id="ev-tip" role="status"></div>
+        </div>
+        <div class="ev-scale" id="histo-scale"></div>
+      </div>
+    </section>
+
+    <!-- 4. Journal -->
+    <section class="panel ev-log">
+      <div class="ev-filters">
+        <div class="ev-search">
+          <input type="search" id="search" placeholder="Rechercher un message, une source, une machine ou une adresse IP" aria-label="Rechercher dans les événements" autocomplete="off">
+          <kbd class="ev-kbd" aria-hidden="true">/</kbd>
+        </div>
+        <select id="filter-machine" aria-label="Machine"><option value="">Toutes les machines</option></select>
+        <select id="filter-type" aria-label="Type d'événement"><option value="">Tous les types</option></select>
+        <select id="filter-period" aria-label="Période">
+          <option value="">Toute la période</option>
+          <option value="1h">Dernière heure</option>
+          <option value="24h">24 dernières heures</option>
+          <option value="7d">7 derniers jours</option>
+        </select>
+      </div>
+      <div class="ev-filters ev-filters-2">
+        <div class="segmented ev-levels" id="filter-level" role="group" aria-label="Niveau du journal">
+          <button type="button" data-level="" aria-pressed="true">Tous niveaux</button>
+          <button type="button" data-level="information" aria-pressed="false"><i class="lvl-dot information"></i>Information</button>
+          <button type="button" data-level="avertissement" aria-pressed="false"><i class="lvl-dot avertissement"></i>Avertissement</button>
+          <button type="button" data-level="erreur" aria-pressed="false"><i class="lvl-dot erreur"></i>Erreur</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="only-alert"><span class="toggle-ui" aria-hidden="true"></span>Liés à une alerte</label>
+        <label class="toggle"><input type="checkbox" id="group" checked><span class="toggle-ui" aria-hidden="true"></span>Regrouper les rafales</label>
+        <span class="ev-count" id="ev-count"></span>
+      </div>
+      <div class="ev-chips" id="ev-chips"></div>
+
+      <div class="table-wrap">
+        <table class="ev-table">
+          <thead>
+            <tr>
+              <th class="ev-c-time">Date et heure</th>
+              <th>Machine</th>
+              <th>Événement</th>
+              <th>Niveau du journal</th>
+              <th class="ev-c-msg">Message</th>
+              <th>Alerte associée</th>
+              <th class="ev-c-go"><span class="sr-only">Détail</span></th>
+            </tr>
+          </thead>
+          <tbody id="events-body"></tbody>
+        </table>
+      </div>
+      <div class="ev-more"><button type="button" class="btn hidden" id="more">Afficher plus d'événements</button></div>
+    </section>
+  </main>
+
+  <!-- 5. Fiche détaillée d'un événement (panneau latéral) -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" tabindex="-1"></aside>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/evenements.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapports — SentinelOps</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>Rapports</h1>
+        <p class="lede">Un rapport PDF résume une machine sur une période : ressources, alertes, événements et traitement des incidents.</p>
+      </div>
+    </div>
+
+    <div class="cols cols-main-side">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Aperçu</h2>
+          <button type="button" class="btn-main" id="download" disabled title="Disponible quand le serveur produira les PDF">Télécharger le PDF</button>
+        </div>
+        <div class="panel-body">
+          <div class="sheet sheet-placeholder" id="sheet">
+            <p>Choisissez une machine et une période,<br>l'aperçu de la page apparaîtra ici.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Paramètres</h2></div>
+        <form id="report-form" class="panel-body">
+          <div class="field">
+            <label for="machine">Machine</label>
+            <select id="machine" required></select>
+          </div>
+          <div class="field">
+            <label for="from">Du</label>
+            <input type="date" id="from" required>
+          </div>
+          <div class="field">
+            <label for="to">Au</label>
+            <input type="date" id="to" required>
+            <p class="hint">Par défaut, les 7 derniers jours.</p>
+          </div>
+          <div class="note error hidden" id="form-error"></div>
+          <button type="submit" class="btn-main">Préparer l'aperçu</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/rapports.js"></script>
+</body>
+</html>
