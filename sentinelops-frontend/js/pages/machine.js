@@ -277,12 +277,26 @@
   /* ---------- Étiquette QR ---------- */
   function drawQr() {
     const base = SO.publicBase();
-    const path = `machine.html?id=${encodeURIComponent(machine.id)}`;
-    const url = base ? new URL(path, base).href : new URL(path, window.location.href).href;
     const warn = document.getElementById('qr-warning');
     const form = document.getElementById('qr-base-form');
     const qrBox = document.getElementById('qr');
-    const svg = SO.qrSvg(url, 112);
+    let url, svg;
+    try {
+      url = SO.qrMachineUrl(machine.id, base || new URL('.', window.location.href).href);
+      svg = SO.qrSvg(url, 112);
+    } catch (error) {
+      // Entrée invalide : on l'explique, sans proposer une étiquette inutilisable.
+      SO.render(qrBox, el('span', { class: 'faint' }, 'QR code indisponible'));
+      warn.textContent = error.message;
+      warn.classList.remove('hidden');
+      form.classList.remove('hidden');
+      document.getElementById('qr-url').textContent = '';
+      document.getElementById('qr-download').classList.add('is-disabled');
+      document.getElementById('qr-download').setAttribute('aria-disabled', 'true');
+      document.getElementById('qr-download').removeAttribute('href');
+      document.getElementById('qr-copy').disabled = true;
+      return;
+    }
     svg.setAttribute('aria-label', `QR code vers la fiche de ${machine.name}`);
     SO.render(qrBox, svg);
     qrBox.classList.toggle('is-local', !base);
@@ -297,7 +311,7 @@
       form.classList.add('hidden');
       dl.classList.remove('is-disabled');
       dl.removeAttribute('aria-disabled');
-      dl.href = SO.qrLabelPng(url, machine.name, `${machine.ip}, SentinelOps`);
+      dl.href = SO.qrLabelPng(url, machine.name, 'SentinelOps');
       dl.download = `qr-${machine.name}.png`;
       copy.disabled = false;
     } else {

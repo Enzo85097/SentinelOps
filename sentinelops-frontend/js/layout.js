@@ -28,9 +28,10 @@ window.SO = window.SO || {};
       // Non connecté (par exemple après le scan d'un QR code) : connexion obligatoire,
       // puis retour à la page demandée.
       const here = window.location.pathname.split('/').pop() + window.location.search;
-      window.location.href = `index.html?retour=${encodeURIComponent(here)}`;
+      window.location.replace(`index.html?retour=${encodeURIComponent(here)}`);
       return null;
     }
+    watchSession();
     if (adminOnly && user.role !== 'admin') { window.location.href = 'dashboard.html'; return null; }
 
     const el = SO.el;
@@ -56,10 +57,9 @@ window.SO = window.SO || {};
             el('div', { class: 'who' }, user.name, el('small', null, SO.ROLES[user.role])),
             el('button', {
               type: 'button',
-              onclick: () => {
-                // Réel : POST /api/v1/auth/logout pour invalider la session côté serveur.
-                SO.session.clear();
-                window.location.href = 'index.html';
+              onclick: async () => {
+                await SO.api.logout();
+                window.location.replace('index.html');
               },
             }, 'Se déconnecter')))));
 
@@ -86,6 +86,28 @@ window.SO = window.SO || {};
     });
 
     return user;
+
+    /* ----- Expiration de la session (chapitre 5.1) -----
+       Seules les actions de l'utilisateur comptent : l'actualisation automatique
+       des pages ne maintient pas la session ouverte. */
+    function watchSession() {
+      let last = Date.now();
+      const active = () => {
+        if (Date.now() - last < 5000) return; // au plus une écriture toutes les 5 secondes
+        last = Date.now();
+        SO.session.touch();
+      };
+      ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach((t) => document.addEventListener(t, active, { passive: true }));
+      const leave = () => {
+        if (SO.session.user()) return;
+        SO.session.clear();
+        const here = window.location.pathname.split('/').pop() + window.location.search;
+        window.location.replace(`index.html?motif=session&retour=${encodeURIComponent(here)}`);
+      };
+      setInterval(leave, 5000);
+      // Bouton « Précédent » après une déconnexion : la page gardée en mémoire ne s'affiche plus.
+      window.addEventListener('pageshow', (ev) => { if (ev.persisted) leave(); });
+    }
 
     /* ----- Palette de commandes ----- */
     async function openPalette() {

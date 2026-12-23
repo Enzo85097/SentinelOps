@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tests fonctionnels — SentinelOps</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="tests.css">
+</head>
+<body>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>Tests fonctionnels de l'interface</h1>
+        <p class="lede">Chaque test ouvre les vraies pages et agit comme un utilisateur. Les numéros sont ceux du plan de tests du cahier des charges.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="export" disabled>Exporter les résultats</button>
+        <button type="button" class="btn-main" id="run">Lancer les tests</button>
+      </div>
+    </div>
+    <p class="note" id="summary" role="status">Ouvrez cette page avec « python outils/serveur.py », puis lancez les tests.</p>
+    <section class="panel mt">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>N°</th><th>Test</th><th>Résultat attendu</th><th>Résultat</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+    </section>
+    <h2 class="mt">Page testée</h2>
+    <iframe id="frame" class="test-frame" title="Page testée"></iframe>
+  </main>
+  <script src="../js/utils.js"></script>
+  <script src="qr-lecteur.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>
