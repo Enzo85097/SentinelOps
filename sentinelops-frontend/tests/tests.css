@@ -1,0 +1,3 @@
+.test-frame { width: 1280px; max-width: none; height: 800px; border: 1px solid var(--rule); background: #fff; }
+.t-ok { color: var(--ok-ink); font-weight: 600; }
+.t-ko { color: var(--critique-ink); font-weight: 600; }

@@ -61,6 +61,7 @@ window.SO = window.SO || {};
   }
 
   SO.qr = function (text) {
+    if (typeof text !== 'string' || !text.trim()) throw new Error('Aucun texte à encoder dans le QR code.');
     const bytes = Array.from(new TextEncoder().encode(text));
 
     // 1. Plus petite version qui contient le texte
@@ -220,6 +221,22 @@ window.SO = window.SO || {};
     drawFormat(best);
 
     return { size, version: ver, modules };
+  };
+
+  /**
+   * Adresse inscrite dans le QR code d'une machine (chapitre 4.8) : l'adresse du
+   * serveur et l'identifiant de la machine, rien d'autre (ni jeton, ni nom, ni IP).
+   * Lève une erreur si l'une des deux entrées n'est pas valide.
+   */
+  SO.qrMachineUrl = function (machineId, base) {
+    if (!/^m-[A-Za-z0-9-]{6,64}$/.test(machineId || '')) throw new Error('Identifiant de machine invalide : QR code non généré.');
+    let u;
+    try { u = new URL(base); } catch (e) { throw new Error('Adresse du serveur invalide : QR code non généré.'); }
+    if (!/^https?:$/.test(u.protocol) || u.username || u.password) throw new Error('Adresse du serveur invalide : QR code non généré.');
+    const url = new URL('machine.html', u);
+    url.search = `?id=${encodeURIComponent(machineId)}`;
+    url.hash = '';
+    return url.href;
   };
 
   /** QR code en SVG (marge blanche de 4 modules, obligatoire pour la lecture). */

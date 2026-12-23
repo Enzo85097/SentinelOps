@@ -1,0 +1,27 @@
+# Secrets et configuration locale (cahier des charges, 5.8)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Bases de données, sauvegardes et journaux
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Système
+.DS_Store
+Thumbs.db

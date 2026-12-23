@@ -48,8 +48,12 @@
               const changes = { enabled: enabled.checked };
               if (SENTENCES[r.id].includes('{t}')) changes.threshold = Number(t.value);
               if (SENTENCES[r.id].includes('{n}')) changes.count = Number(n.value);
-              await SO.api.updateRule(r.id, changes);
-              SO.toast(`Règle « ${r.name} » enregistrée`);
+              try {
+                await SO.api.updateRule(r.id, changes);
+                SO.toast(`Règle « ${r.name} » enregistrée`);
+              } catch (error) {
+                SO.toast(error.message);
+              }
             },
           }, 'Enregistrer')));
       enabled.addEventListener('change', () => item.classList.toggle('off', !enabled.checked));

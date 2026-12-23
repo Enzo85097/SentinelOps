@@ -21,11 +21,11 @@
       <section class="panel">
         <div class="panel-head">
           <h2>Aperçu</h2>
-          <button type="button" class="btn-main" id="download" disabled title="Disponible quand le serveur produira les PDF">Télécharger le PDF</button>
+          <button type="button" class="btn-main" id="download" disabled>Télécharger le PDF</button>
         </div>
         <div class="panel-body">
           <div class="sheet sheet-placeholder" id="sheet">
-            <p>Choisissez une machine et une période,<br>l'aperçu de la page apparaîtra ici.</p>
+            <p>Choisissez une machine et une période, puis préparez l'aperçu.</p>
           </div>
         </div>
       </section>
@@ -46,7 +46,7 @@
             <input type="date" id="to" required>
             <p class="hint">Par défaut, les 7 derniers jours.</p>
           </div>
-          <div class="note error hidden" id="form-error"></div>
+          <div class="note error hidden" id="form-error" role="alert"></div>
           <button type="submit" class="btn-main">Préparer l'aperçu</button>
         </form>
       </section>
@@ -57,6 +57,8 @@
   <script src="js/data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/rapport.js"></script>
   <script src="js/pages/rapports.js"></script>
 </body>
 </html>

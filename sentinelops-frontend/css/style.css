@@ -538,8 +538,15 @@ tr .sev-bar { display: block; width: 4px; height: 100%; min-height: 44px; }
 .services { list-style: none; margin: 0; padding: 0; }
 .services li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
 
-/* Aperçu du rapport : une page A4 */
-.sheet { background: #fff; border: 1px solid var(--rule); width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 1 / 1.414; padding: 44px 48px; overflow: hidden; font-size: 12.5px; }
+/* Aperçu du rapport : format A4, allongé si le contenu dépasse une page */
+.sheet { background: #fff; border: 1px solid var(--rule); width: 100%; max-width: 640px; margin: 0 auto; min-height: 640px; padding: 44px 48px; font-size: 12.5px; overflow-wrap: anywhere; }
+.sheet-id { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; margin: 0; }
+.sheet-id > div { display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
+.sheet-id dt { color: var(--ink-2); }
+.sheet-id dd { margin: 0; }
+.sheet-table { overflow-x: auto; margin-top: 8px; }
+.sheet-incident { margin-bottom: 12px; }
+@media (max-width: 640px) { .sheet { padding: 24px 18px; } .sheet-id { grid-template-columns: 1fr; } }
 .sheet h2 { font-size: 22px; }
 .sheet h3 { font-size: 14px; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
 .sheet table td, .sheet table th { padding: 5px 8px; font-size: 12px; }
@@ -2623,3 +2630,7 @@ body.has-drawer { overflow: hidden; }
 .cols-main-side > .panel .chart-wrap { flex: 1; position: relative; min-height: 300px; }
 .cols-main-side > .panel .chart-wrap .chart { position: absolute; inset: 0; height: 100%; }
 .thresholds { margin-top: 18px; }
+
+/* Téléphone : les colonnes ne débordent plus de l'écran (test G10) */
+.cols > * { min-width: 0; }
+@media (max-width: 560px) { .averages, .home .averages { grid-template-columns: 1fr; } }

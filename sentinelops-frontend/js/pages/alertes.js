@@ -10,6 +10,7 @@
     search: document.getElementById('search'),
     severity: document.getElementById('filter-severity'),
     machine: document.getElementById('filter-machine'),
+    period: document.getElementById('filter-period'),
     sort: document.getElementById('sort'),
   };
   const machineName = (id) => (machines.find((m) => m.id === id) || {}).name || id;
@@ -28,7 +29,8 @@
       .filter((a) =>
         (!q || a.title.toLowerCase().includes(q) || machineName(a.machineId).toLowerCase().includes(q)) &&
         (!inputs.severity.value || a.severity === inputs.severity.value) &&
-        (!inputs.machine.value || a.machineId === inputs.machine.value))
+        (!inputs.machine.value || a.machineId === inputs.machine.value) &&
+        (!inputs.period.value || Date.now() - new Date(a.createdAt) <= Number(inputs.period.value) * 86400000))
       .sort(inputs.sort.value === 'date'
         ? (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
         : (a, b) => SO.SEVERITY[a.severity].order - SO.SEVERITY[b.severity].order || new Date(b.createdAt) - new Date(a.createdAt));

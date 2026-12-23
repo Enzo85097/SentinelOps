@@ -13,9 +13,13 @@
     window.location.href = target;
     return;
   }
-  if (target !== 'dashboard.html') {
+  const expired = SO.param('motif') === 'session';
+  if (expired || target !== 'dashboard.html') {
     const note = document.getElementById('login-return');
-    if (note) { note.textContent = 'Connectez-vous pour ouvrir la page demandée.'; note.classList.remove('hidden'); }
+    note.textContent = expired
+      ? 'Votre session est fermée. Reconnectez-vous pour reprendre.'
+      : 'Connectez-vous pour ouvrir la page demandée.';
+    note.classList.remove('hidden');
   }
 
   document.getElementById('brand').prepend(SO.logo(30, '#16213e'));

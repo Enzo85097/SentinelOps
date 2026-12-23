@@ -68,16 +68,65 @@ window.SO = window.SO || {};
     db.supervision.push(entry);
     store('so_supervision', (v) => [...(v || []), entry]);
   }
-  const requireAdmin = (what) => (SO.session.user().role === 'admin' ? null : fail(`Action réservée aux administrateurs : ${what}.`));
+  const requireAdmin = (what) => ((SO.session.user() || {}).role === 'admin' ? null : fail(`Action réservée aux administrateurs : ${what}.`));
+
+  /* Journal d'audit (chapitre 5.7). Démo : les entrées ajoutées sont gardées dans la
+     session du navigateur. En réel, le serveur les écrit et les horodate lui-même. */
+  try {
+    db.audit.unshift(...JSON.parse(sessionStorage.getItem('so_audit') || '[]').reverse());
+  } catch (e) { /* stockage indisponible */ }
+  function logAudit(who, action, target) {
+    const entry = { at: new Date().toISOString(), who, action, target, ip: '192.168.10.5' };
+    db.audit.unshift(entry);
+    store('so_audit', (v) => [...(v || []), entry]);
+  }
+
+  /* Verrouillage après des échecs répétés (chapitre 5.1). Le compteur porte sur
+     l'identifiant SAISI, qu'il existe ou non : un identifiant inconnu se comporte
+     exactement comme un vrai compte. En réel : compteur tenu par le serveur, car
+     celui-ci s'efface en vidant le stockage du navigateur. */
+  const LOGIN = { maxFails: 5, lockMs: 5 * 60000 };
+  const LOGIN_ERROR = `Identifiant ou mot de passe incorrect. Après ${LOGIN.maxFails} échecs de suite, la connexion est bloquée ${LOGIN.lockMs / 60000} minutes.`;
+  const guard = {
+    read() { try { return JSON.parse(localStorage.getItem('so_login_guard') || '{}') || {}; } catch (e) { return {}; } },
+    write(v) { try { localStorage.setItem('so_login_guard', JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
+  };
 
   SO.api = {
     /* ----- Session ----- */
     login(username, password) {
       // Réel : request('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
-      const user = db.users.find((u) => u.username === username && u.active);
+      const typed = String(username || '').trim().slice(0, 64);
+      const key = `u:${typed.toLowerCase()}`;
+      const all = guard.read();
+      let state = all[key] || { fails: 0, until: 0 };
+      if (state.until && state.until <= Date.now()) state = { fails: 0, until: 0 }; // verrouillage terminé
+      const locked = state.until > Date.now();
+      const user = db.users.find((u) => u.username === typed && u.active);
       // Démo : mot de passe « demo » pour tous les comptes. Message identique dans tous les cas (chapitre 5.1).
-      if (!user || password !== 'demo') return fail('Identifiant ou mot de passe incorrect.');
+      if (locked || !user || password !== 'demo') {
+        logAudit(typed || 'inconnu', 'Connexion échouée', locked ? 'compte verrouillé' : '—');
+        if (!locked) {
+          state.fails += 1;
+          if (state.fails >= LOGIN.maxFails) {
+            state.until = Date.now() + LOGIN.lockMs;
+            logAudit(typed || 'inconnu', 'Verrouillage de compte', `${LOGIN.maxFails} échecs consécutifs`);
+          }
+          guard.write({ ...all, [key]: state });
+        }
+        return fail(LOGIN_ERROR);
+      }
+      delete all[key];
+      guard.write(all);
+      logAudit(user.username, 'Connexion réussie', '—');
       return reply({ name: user.name, username: user.username, role: user.role });
+    },
+    logout() {
+      // Réel : request('/auth/logout', { method: 'POST' }), qui invalide la session côté serveur (chapitre 5.1)
+      const user = SO.session.user();
+      if (user) logAudit(user.username, 'Déconnexion', '—');
+      SO.session.clear();
+      return Promise.resolve(true);
     },
 
     /* ----- Machines ----- */
@@ -120,7 +169,7 @@ window.SO = window.SO || {};
         saved[id] = { name: m.name, location: m.location, interval: m.interval, unmonitored };
         sessionStorage.setItem('so_machine_cfg', JSON.stringify(saved));
       } catch (e) { /* stockage indisponible */ }
-      db.audit.unshift({ at: new Date().toISOString(), who: SO.session.user().username, action: 'Modification de configuration', target: `${m.name} (${m.id})`, ip: '192.168.10.5' });
+      logAudit(SO.session.user().username, 'Modification de configuration', `${m.name} (${m.id})`);
       logSupervision(id, 'Configuration modifiée', `Nom ${m.name}, collecte toutes les ${m.interval} s${unmonitored.length ? `, services non surveillés : ${unmonitored.join(', ')}` : ''}.`);
       return reply(m);
     },
@@ -136,7 +185,7 @@ window.SO = window.SO || {};
       logSupervision(id, 'Redémarrage de l\'agent demandé', 'Ordre envoyé par le serveur.', new Date(Date.now() - 4000));
       logSupervision(id, 'Agent redémarré', `Agent SentinelOps ${m.agentVersion} reconnecté, premier signal reçu.`);
       m.lastSeen = new Date().toISOString();
-      db.audit.unshift({ at: m.lastSeen, who: SO.session.user().username, action: 'Redémarrage d\'agent', target: `${m.name} (${m.id})`, ip: '192.168.10.5' });
+      logAudit(SO.session.user().username, 'Redémarrage d\'agent', `${m.name} (${m.id})`);
       return new Promise((resolve) => setTimeout(() => resolve(clone(m)), 900)); // le temps de la reconnexion
     },
 
@@ -191,18 +240,19 @@ window.SO = window.SO || {};
       const user = SO.session.user();
       if (!a) return fail('Alerte introuvable.');
       if (!TRANSITIONS[a.status].includes(newStatus)) return fail('Transition non autorisée.');
-      if (newStatus === 'resolue' && !comment) return fail('Un commentaire de résolution est obligatoire.');
+      if (newStatus === 'resolue' && !String(comment || '').trim()) return fail('Un commentaire de résolution est obligatoire.');
       if (newStatus === 'ouverte' && user.role !== 'admin') return fail('Seul un administrateur peut rouvrir une alerte.');
       const history = (db.alertHistory[id] = db.alertHistory[id] || []);
       history.push({ at: new Date().toISOString(), who: user.name, action: ACTION_LABELS[newStatus], from: a.status, to: newStatus, comment: comment || undefined });
       if (newStatus === 'en_cours') a.assignee = user.name;
+      logAudit(user.username, 'Changement de statut d\'alerte', `${a.id} : ${SO.STATUS[a.status].label} → ${SO.STATUS[newStatus].label}`);
       a.status = newStatus;
       saveAlert(a);
       return reply(a);
     },
     addAlertComment(id, comment) {
       // Réel : request('/alerts/' + id + '/comments', { method: 'POST', body: JSON.stringify({ comment }) })
-      if (!comment) return fail('Le commentaire est vide.');
+      if (!String(comment || '').trim()) return fail('Le commentaire est vide.');
       const history = (db.alertHistory[id] = db.alertHistory[id] || []);
       history.push({ at: new Date().toISOString(), who: SO.session.user().name, action: 'Note', comment });
       const a = db.alerts.find((x) => x.id === id);
@@ -220,11 +270,44 @@ window.SO = window.SO || {};
     },
 
     /* ----- Rapports ----- */
+    /**
+     * Données d'un rapport (chapitre 4.7) : from et to au format AAAA-MM-JJ, jours inclus.
+     * Seules les données de la période sont renvoyées. metrics est vide si aucune
+     * mesure n'a été reçue sur la période.
+     */
     generateReport(machineId, from, to) {
-      // Réel : window.location = '/api/v1/reports/' + machineId + '/pdf?from=' + from + '&to=' + to
+      // Réel : request('/reports/' + encodeURIComponent(machineId) + '?from=' + from + '&to=' + to)
       const m = db.machines.find((x) => x.id === machineId);
       if (!m) return fail('Machine introuvable.');
-      return reply({ machine: m.name, from, to, generatedBy: SO.session.user().name, generatedAt: new Date().toISOString() });
+      const day = (v, end) => {
+        const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+        if (!p) return null;
+        const d = end ? new Date(+p[1], p[2] - 1, +p[3], 23, 59, 59, 999) : new Date(+p[1], p[2] - 1, +p[3]);
+        return d.getMonth() === p[2] - 1 && d.getDate() === +p[3] ? d : null; // refuse le 31 février
+      };
+      const start = day(from);
+      const end = day(to, true);
+      if (!start || !end) return fail('Indiquez une date de début et une date de fin valides.');
+      if (start > end) return fail('La date de début doit précéder la date de fin.');
+      if (start > new Date()) return fail('La période demandée est dans le futur.');
+      const inRange = (iso) => new Date(iso) >= start && new Date(iso) <= end;
+      // Mesures toutes les 30 min sur les dernières 24 h, sinon toutes les 3 h sur 7 jours.
+      const [points, step] = Date.now() - start <= 86400000 ? [48, 30] : [56, 180];
+      const metrics = db.metricsFor(m, points, step)
+        .filter((p) => inRange(p.at) && (m.online || new Date(p.at) <= new Date(m.lastSeen)));
+      return reply({
+        machine: m,
+        from: start.toISOString(),
+        to: end.toISOString(),
+        metrics,
+        metricsStep: step,
+        thresholds: SO.THRESHOLDS,
+        alerts: db.alerts.filter((a) => a.machineId === m.id && inRange(a.createdAt))
+          .map((a) => ({ ...a, history: db.alertHistory[a.id] || [] })),
+        events: db.events.filter((e) => e.machineId === m.id && inRange(e.at)),
+        generatedBy: SO.session.user().name,
+        generatedAt: new Date().toISOString(),
+      });
     },
 
     /* ----- Administration (administrateur uniquement) ----- */
@@ -233,23 +316,71 @@ window.SO = window.SO || {};
     updateRule(id, changes) {
       const r = db.rules.find((x) => x.id === id);
       if (!r) return fail('Règle introuvable.');
-      Object.assign(r, changes);
-      db.audit.unshift({ at: new Date().toISOString(), who: SO.session.user().username, action: 'Modification de règle', target: r.name, ip: '—' });
+      // Seuls les champs prévus sont acceptés, dans leurs bornes (chapitre 5.5).
+      const next = { enabled: r.enabled, threshold: r.threshold, count: r.count };
+      const max = r.unit === '%' ? 100 : 3600;
+      const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+      if ('threshold' in changes) {
+        if (r.threshold === null || !isInt(changes.threshold, 1, max)) return fail(`Seuil invalide : un nombre entier de 1 à ${max}.`);
+        next.threshold = changes.threshold;
+      }
+      if ('count' in changes) {
+        if (!isInt(changes.count, 1, 20)) return fail('Nombre de collectes invalide : un nombre entier de 1 à 20.');
+        next.count = changes.count;
+      }
+      if ('enabled' in changes) next.enabled = changes.enabled === true;
+      // L'audit garde l'ancienne et la nouvelle valeur : un seuil relevé se voit (chapitre 4.4).
+      const diff = [
+        next.threshold !== r.threshold && `seuil ${r.threshold} → ${next.threshold}`,
+        next.count !== r.count && `collectes ${r.count} → ${next.count}`,
+        next.enabled !== r.enabled && (next.enabled ? 'activée' : 'désactivée'),
+      ].filter(Boolean);
+      Object.assign(r, next);
+      if (diff.length) logAudit(SO.session.user().username, 'Modification de règle', `${r.name} : ${diff.join(', ')}`);
       return reply(r);
     },
     getAudit() { return reply(db.audit); },
   };
 
+  /* ----- Contrôle d'accès : refus par défaut (chapitre 5.2) -----
+     Toute fonction de SO.api exige une session, sauf celles de PUBLIC. Celles de
+     ADMIN_ONLY exigent en plus le rôle administrateur. Une fonction ajoutée plus
+     tard est donc protégée sans rien faire. Le serveur refera ces contrôles. */
+  const PUBLIC = ['login', 'logout', 'allowedTransitions'];
+  const ADMIN_ONLY = ['updateMachine', 'restartAgent', 'getSupervision', 'getUsers', 'updateRule', 'getAudit'];
+  Object.keys(SO.api).filter((name) => !PUBLIC.includes(name)).forEach((name) => {
+    const call = SO.api[name];
+    SO.api[name] = (...args) => {
+      const user = SO.session.user();
+      if (!user) return fail('Session expirée. Reconnectez-vous.');
+      if (ADMIN_ONLY.includes(name) && user.role !== 'admin') return fail('Action réservée aux administrateurs.');
+      return call(...args);
+    };
+  });
+
   /* ----- Session de démonstration -----
-     Ici on garde l'utilisateur dans sessionStorage pour la démo.
-     En production, la session sera un cookie HttpOnly posé par le
-     serveur, inaccessible au JavaScript (chapitre 5.1). */
+     Ici on garde l'identifiant et l'heure de la dernière action dans sessionStorage.
+     Le rôle n'est jamais lu dans le navigateur : il vient du compte, et un compte
+     désactivé perd sa session. En production, la session sera un cookie HttpOnly
+     posé par le serveur, inaccessible au JavaScript (chapitre 5.1). */
   SO.session = {
+    idleMs: 15 * 60000, // fermeture après 15 minutes sans action de l'utilisateur
     user() {
-      try { return JSON.parse(sessionStorage.getItem('so_user')); } catch (e) { return null; }
+      try {
+        const s = JSON.parse(sessionStorage.getItem('so_user'));
+        const age = Date.now() - s.seen;
+        if (!(age >= 0 && age < SO.session.idleMs)) return null;
+        const u = db.users.find((x) => x.username === s.username && x.active);
+        return u ? { name: u.name, username: u.username, role: u.role } : null;
+      } catch (e) { return null; }
     },
     save(user) {
-      try { sessionStorage.setItem('so_user', JSON.stringify(user)); } catch (e) { /* stockage indisponible */ }
+      try { sessionStorage.setItem('so_user', JSON.stringify({ username: user.username, seen: Date.now() })); } catch (e) { /* stockage indisponible */ }
+    },
+    /** Action de l'utilisateur : repousse l'expiration. Ne ranime jamais une session expirée. */
+    touch() {
+      const user = SO.session.user();
+      if (user) SO.session.save(user);
     },
     clear() {
       try { sessionStorage.removeItem('so_user'); } catch (e) { /* rien */ }
